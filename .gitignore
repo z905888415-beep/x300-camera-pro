@@ -1,0 +1,24 @@
+# Signing keys & certificates
+*.pk8
+*.der
+*.jks
+*.keystore
+*.pem
+*.key
+
+# Build & temporary artifacts
+compile-*/
+dist/
+build.json
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+
+# Local decompiled / unpacked / test directories
+inspect/
+s60/
+test/
+baseline/
+film-assets/
+tools/
