@@ -19,7 +19,13 @@ if not sign_env:
     raise SystemExit("Please set X300_SIGN_DIR to the directory containing vcam_key.pk8 and vcam_cert.der.")
 
 sdk = Path(sdk_env)
-bt = sdk / "build-tools/35.0.0"
+bt_root = sdk / "build-tools"
+bt = bt_root / "35.0.0"
+if not bt.is_dir():
+    versions = sorted([p for p in bt_root.iterdir() if p.is_dir()], key=lambda p: [int(x) if x.isdigit() else x for x in p.name.split(".")], reverse=True)
+    if not versions:
+        raise SystemExit(f"No Android build-tools found under {bt_root}")
+    bt = versions[0]
 jar = sdk / "platforms/android-35/android.jar"
 sign = Path(sign_env)
 key_file = sign / "vcam_key.pk8"
@@ -93,7 +99,7 @@ with tempfile.TemporaryDirectory(dir=base, prefix="compile-") as t:
     verify(t / "out.apk")
     with zipfile.ZipFile(t / "out.apk") as z:
         assert z.testzip() is None
-        assert z.read("assets/xposed_init").strip() == b"com.vivo.camera.unlock.HookEntry"
+        assert z.read("assets/xposed_init").strip() == b"io.github.z905888415_beep.x300camerapro.HookEntry"
         assert not [n for n in z.namelist() if n.startswith(("assets/film/", "assets/paper/"))]
     shutil.copyfile(t / "out.apk", dest)
 

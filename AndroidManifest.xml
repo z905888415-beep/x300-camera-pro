@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.vivo.camera.unlock" android:versionCode="204" android:versionName="2.4.0-PD2509">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="io.github.z905888415_beep.x300camerapro" android:versionCode="204" android:versionName="2.4.0-PD2509">
     <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="34"/>
     <queries><package android:name="com.android.camera"/></queries>
     <application android:label="X300 相机调校" android:allowBackup="false" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:icon="@drawable/lens">

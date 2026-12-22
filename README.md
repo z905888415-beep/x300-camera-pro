@@ -2,12 +2,12 @@
 
 适用于 **vivo X300 (`PD2509` / 原厂相机 `16.3.2.62`)** 的 LSPosed 相机增强模块。在不修改 `/system`、`/vendor`、`/odm` 分区且不伪装机型的前提下，按需解锁并修复原厂隐藏与跨机型（X300 Ultra / X300s / S60 元气版）能力。
 
-- 包名：`com.vivo.camera.unlock`
+- 包名：`io.github.z905888415_beep.x300camerapro`
 - 版本：`2.4.0-PD2509` (`versionCode=204`)
 - 作用域：`com.android.camera`
 - 成品 APK：[`release/X300-Pro-2.4.0-PD2509.apk`](release/X300-Pro-2.4.0-PD2509.apk)
   - 大小：`49,686` 字节
-  - SHA-256：`5deddb7f7f066386c86968b234f687ff1e63e004bdd12e4eba72f540e67f1458`
+  - SHA-256：`3af18924295e452ae2d233670757eb9b5ed6f69b8e7dc97cfbaae5b9a7ec1393`
 
 > 注意：仓库不包含任何签名私钥/证书、反编译原厂源码或固件解包资源。
 

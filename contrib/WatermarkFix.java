@@ -1,4 +1,4 @@
-package com.vivo.camera.unlock;
+package io.github.z905888415_beep.x300camerapro;
 
 import android.content.Context;
 import android.util.Log;

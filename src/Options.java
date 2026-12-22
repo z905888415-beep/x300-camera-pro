@@ -1,4 +1,4 @@
-package com.vivo.camera.unlock;
+package io.github.z905888415_beep.x300camerapro;
 
 final class Options {
     static final String PREF = "x300_v24";

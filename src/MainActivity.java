@@ -1,4 +1,4 @@
-package com.vivo.camera.unlock;
+package io.github.z905888415_beep.x300camerapro;
 
 import android.app.Activity;
 import android.content.Intent;
@@ -23,7 +23,7 @@ import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import static com.vivo.camera.unlock.Options.*;
+import static io.github.z905888415_beep.x300camerapro.Options.*;
 
 public final class MainActivity extends Activity {
     private static final int BG = 0xfff3f5f8;

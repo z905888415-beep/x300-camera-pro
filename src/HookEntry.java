@@ -1,4 +1,4 @@
-package com.vivo.camera.unlock;
+package io.github.z905888415_beep.x300camerapro;
 
 import android.os.Build;
 import android.util.Log;
@@ -8,7 +8,7 @@ import de.robv.android.xposed.callbacks.XC_LoadPackage;
 import java.io.File;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
-import static com.vivo.camera.unlock.Options.*;
+import static io.github.z905888415_beep.x300camerapro.Options.*;
 
 public final class HookEntry implements IXposedHookLoadPackage {
     private static boolean matches(String path) throws Exception {
@@ -31,7 +31,7 @@ public final class HookEntry implements IXposedHookLoadPackage {
                 Log.w(TAG, "unsupported camera; unchanged");
                 return;
             }
-            XSharedPreferences prefs = new XSharedPreferences("com.vivo.camera.unlock", PREF);
+            XSharedPreferences prefs = new XSharedPreferences("io.github.z905888415_beep.x300camerapro", PREF);
             prefs.reload();
             String value = prefs.getString(KEY, null);
             final int b = bits(value);
