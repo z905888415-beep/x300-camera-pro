@@ -24,11 +24,12 @@ public final class FilterFix {
     private static final String[] ULTRA_BASIC = {
         "warm_light", "cold_shadow", "sunny", "stylecolor_new_zeiss_nature"
     };
-    // Cinema / film / B&W items added after divider in photo & advanced
+    // Cinema / film / B&W items added after divider in photo & advanced.
+    // layer_black is left out: selecting it makes the X300 camera fail to open.
     private static final String[] ULTRA_FILMS = {
         "classicmovie", "modern", "muted", "vibrant",
         "american_movies", "france_movies", "japanese_movies", "silent",
-        "classic_film", "retro_film", "high_contrast_black_white", "layer_black"
+        "classic_film", "retro_film", "high_contrast_black_white"
     };
     // Additional hidden city / travel / classic filters already bundled in X300 APK
     private static final String[] CLASSIC_PACK = {

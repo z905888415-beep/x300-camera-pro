@@ -26,7 +26,7 @@ public final class WatermarkFix {
     private static final String BASE = "com.android.camera.featureconfig.configuration.watermark.";
     private static final String CFG = "com.android.camera.featureconfig.FeatureConfig_meat_PD2509";
 
-    // Ultra / X300s / S60 Pro, Zeiss, Blue, Retro, Travel & AuraLight (11 local templates)
+    // Ultra / X300s / S60 Pro, Zeiss, Blue, Retro, Travel & AuraLight (12 local templates)
     private static final String[] PRO_IDS = {
         "BORDER_ZEISS_UP_DOWN_PHOTO",
         "BORDER_BLUE_IMG",
@@ -35,6 +35,7 @@ public final class WatermarkFix {
         "CUSTOM_DUALFRAME_PHOTO",
         "RETRO_TIMESTAMP_PHOTO",
         "LOCATION_BLUR_PHOTO",
+        "GEOGRAPHIC_PHOTO",
         "SIGNIN_PHOTO",
         "BORDER_PHOTO_AURALIGHT",
         "MASTER_PHOTO_AURALIGHT",
@@ -362,7 +363,9 @@ public final class WatermarkFix {
         String dir = assetDirFor(id);
         if (dir == null || dir.isEmpty()) return false;
         String prefix = dir + "/";
-        for (String name : new String[]{"photo.apk", "edit.apk"}) {
+        // The coordinates template is drawn from PAG files and ships without photo.apk, on the X500 as well.
+        String[] parts = "GEOGRAPHIC_PHOTO".equals(id) ? new String[]{"edit.apk"} : new String[]{"photo.apk", "edit.apk"};
+        for (String name : parts) {
             try (InputStream in = context.getAssets().open(prefix + name)) {
                 if (in.read() != 'P' || in.read() != 'K' || in.read() != 3 || in.read() != 4) return false;
             } catch (Exception missing) {

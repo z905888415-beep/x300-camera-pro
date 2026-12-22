@@ -47,6 +47,29 @@ public final class VideoStyleFix {
         {"withequanimity", "157", "new_filter_withequanimity", "new_filter_withequanimity_skin"}
     };
 
+    // Film Style already lists these looks under its own ids, so adding them again would only duplicate rows.
+    private static final String[][] FILM_TWINS = {
+        {"film_style_classic", "classicmovie"},
+        {"film_style_modern", "modern_film"},
+        {"film_style_sunny_day", "sunny_day"},
+        {"film_style_afterglow", "5207"}
+    };
+
+    /** 某款滤镜的颜色表在相机安装包里的路径；不是这 22 款就返回 null。 */
+    static String stylePng(String id) {
+        for (String[] style : STYLES) {
+            if (style[0].equals(id)) return "movielut/" + style[2] + ".png";
+        }
+        return null;
+    }
+
+    private static boolean hasFilmTwin(List<String> base, String id) {
+        for (String[] twin : FILM_TWINS) {
+            if (twin[1].equals(id)) return base.contains(twin[0]);
+        }
+        return false;
+    }
+
     private static volatile List<String> checked;
     private static volatile int lastValue = -1;
     private static boolean installed;
@@ -189,7 +212,7 @@ public final class VideoStyleFix {
                         int pos = changed.indexOf("add");
                         if (pos < 0) pos = changed.size();
                         for (String id : checkedStyles((Context) context.get(p.thisObject), arrays)) {
-                            if (!changed.contains(id)) changed.add(pos++, id);
+                            if (!changed.contains(id) && !hasFilmTwin(base, id)) changed.add(pos++, id);
                         }
                         if (changed.size() == base.size()) return;
                         p.args[0] = changed;

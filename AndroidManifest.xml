@@ -1,13 +1,13 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="io.github.z905888415_beep.x300camerapro" android:versionCode="204" android:versionName="2.4.0-PD2509">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="io.github.z905888415_beep.x300camerapro" android:versionCode="254" android:versionName="2.5.4-PD2509">
     <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="34"/>
     <queries><package android:name="com.android.camera"/></queries>
-    <application android:label="X300 相机调校" android:allowBackup="false" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:icon="@drawable/lens">
+    <application android:label="X300 相机调校" android:allowBackup="false" android:theme="@style/AppTheme" android:icon="@drawable/lens">
         <meta-data android:name="xposedmodule" android:value="true"/>
-        <meta-data android:name="xposeddescription" android:value="仅用于 X300 (PD2509) 相机 16.3.2.62 · 专业录像 V4/LUT、三机型滤镜与人像风格、全量本机 V7 水印、电影风格。"/>
+        <meta-data android:name="xposeddescription" android:value="仅用于 X300 (PD2509) 相机 16.3.2.62 · 专业录像 V4/LUT、三机型滤镜与人像风格、全量本机 V7 水印、电影风格与边框水印、水印机型。"/>
         <meta-data android:name="xposedminversion" android:value="93"/>
         <meta-data android:name="xposedsharedprefs" android:value="true"/>
         <meta-data android:name="xposedscope" android:resource="@array/xposedscope"/>
-        <activity android:name=".MainActivity" android:exported="true">
+        <activity android:name=".MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize|stateHidden">
             <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
         </activity>
     </application>

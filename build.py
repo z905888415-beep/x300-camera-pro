@@ -2,6 +2,7 @@ from pathlib import Path
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess as sp
 import sys
@@ -33,7 +34,8 @@ cert_file = sign / "vcam_cert.der"
 if not key_file.is_file() or not cert_file.is_file():
     raise SystemExit(f"Missing signing files in {sign}: vcam_key.pk8 / vcam_cert.der")
 
-dest = base / "dist" / "X300-Pro-2.4.0.apk"
+version = re.search(r'android:versionName="([\d.]+)', Path("AndroidManifest.xml").read_text(encoding="utf-8")).group(1)
+dest = base / "dist" / f"X300-Pro-{version}.apk"
 zipalign = bt / ("zipalign.exe" if sys.platform == "win32" else "zipalign")
 aapt2 = bt / ("aapt2.exe" if sys.platform == "win32" else "aapt2")
 
@@ -75,15 +77,16 @@ with tempfile.TemporaryDirectory(dir=base, prefix="compile-") as t:
     classes = t / "main"
     stub = t / "stub"
     dex = t / "dex"
-    for d in (stub, classes, dex):
+    for d in (stub, classes, dex, t / "gen"):
         d.mkdir()
+    # Resources first: linking also writes R.java, which the UI uses to read res/values/tokens.xml.
+    run(aapt2, "compile", "--dir", "res", "-o", t / "res.zip")
+    run(aapt2, "link", "--manifest", "AndroidManifest.xml", "-I", jar, "-A", "assets", "--java", t / "gen", "-o", t / "base.apk", t / "res.zip")
     java(sorted(Path("stubs").rglob("*.java")), stub, jar)
-    java(sorted(Path("src").glob("*.java")) + sorted(Path("contrib").glob("*.java")), classes, str(jar) + os.pathsep + str(stub))
+    java(sorted(Path("src").glob("*.java")) + sorted(Path("contrib").glob("*.java")) + sorted((t / "gen").rglob("R.java")), classes, str(jar) + os.pathsep + str(stub))
     run("jar", "cf", t / "main.jar", "-C", classes, ".")
     run("jar", "cf", t / "stub.jar", "-C", stub, ".")
     run("java", "-cp", bt / "lib/d8.jar", "com.android.tools.r8.D8", "--min-api", "28", "--lib", jar, "--classpath", t / "stub.jar", "--output", dex, t / "main.jar")
-    run(aapt2, "compile", "--dir", "res", "-o", t / "res.zip")
-    run(aapt2, "link", "--manifest", "AndroidManifest.xml", "-I", jar, "-A", "assets", "-o", t / "base.apk", t / "res.zip")
     with zipfile.ZipFile(t / "base.apk", "a") as z:
         z.write(dex / "classes.dex", "classes.dex", compress_type=zipfile.ZIP_DEFLATED)
     run(zipalign, "-f", "4", t / "base.apk", t / "aligned.apk")

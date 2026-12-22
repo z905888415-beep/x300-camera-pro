@@ -97,42 +97,50 @@ public final class ProFix {
         return -1;
     }
 
-    private static void modes(ClassLoader cl) {
-        hook(cl, BUSINESS, "removeSpecialModuleFromMore", new XC_MethodHook() {
-            @Override
-            @SuppressWarnings("unchecked")
-            protected void beforeHookedMethod(MethodHookParam p) {
-                try {
-                    List<?> bottom = (List<?>) p.args[0];
-                    List<Map<String, Object>> more = (List<Map<String, Object>>) p.args[1];
-                    int at = index(more);
-                    if (at < 0 || index(bottom) >= 0) return;
-                    Map<String, Object> row = more.get(at);
-                    Context c = (Context) XposedHelpers.getObjectField(p.thisObject, "mContext");
-                    int icon = c.getResources().getIdentifier("mode_new_video_advanced", "drawable", c.getPackageName());
-                    int title = c.getResources().getIdentifier("mode_pro_advancedvideo", "string", c.getPackageName());
-                    if (icon == 0 || title == 0) return;
-                    String label = c.getString(title);
-                    if (Integer.valueOf(icon).equals(row.get(ICON)) && label.equals(row.get(TITLE))) return;
-                    HashMap<String, Object> fixed = new HashMap<>(row);
-                    fixed.put(ICON, icon);
-                    fixed.put(TITLE, label);
-                    fixed.put("item_title_resid", title);
-                    more.set(at, fixed);
-                    Log.i(TAG, "pro: native " + VIDEO + " row icon " + row.get(ICON) + " -> " + icon + ", title=" + label);
-                } catch (Throwable t) { error("mode metadata", t); }
-            }
+    private static void modes(final ClassLoader cl) {
+        hook(cl, BUSINESS, "filterBottomOrMoreModule", new XC_MethodHook() {
             private String last;
             @Override
+            @SuppressWarnings("unchecked")
             protected void afterHookedMethod(MethodHookParam p) {
                 if (p.hasThrowable()) return;
                 try {
-                    String state = "pro: native " + VIDEO + " bottomIndex=" + index((List<?>) p.args[0])
-                            + " moreIndex=" + index((List<?>) p.args[1]);
-                    if (!state.equals(last)) { last = state; Log.i(TAG, state); }
-                } catch (Throwable t) { error("mode list", t); }
+                    Context c = (Context) XposedHelpers.getObjectField(p.thisObject, "mContext");
+                    Object bottomPref = XposedHelpers.getObjectField(p.thisObject, "mBottomModules");
+                    Object morePref = XposedHelpers.getObjectField(p.thisObject, "mMoreModules");
+                    List<?> bottom = bottomPref == null ? null : (List<?>) XposedHelpers.getObjectField(bottomPref, "mDataItems");
+                    List<Map<String, Object>> more = morePref == null ? null : (List<Map<String, Object>>) XposedHelpers.getObjectField(morePref, "mDataItems");
+                    List<Map<String, Object>> moreOrig = morePref == null ? null : (List<Map<String, Object>>) XposedHelpers.getObjectField(morePref, "mOriginalDataItems");
+                    if (more != null && c != null) {
+                        int at = index(more);
+                        if (at >= 0 && (bottom == null || index(bottom) < 0)) {
+                            Map<String, Object> row = more.get(at);
+                            int icon = c.getResources().getIdentifier("mode_new_video_advanced", "drawable", c.getPackageName());
+                            int title = c.getResources().getIdentifier("mode_pro_advancedvideo", "string", c.getPackageName());
+                            if (icon != 0 && title != 0) {
+                                String label = c.getString(title);
+                                if (!Integer.valueOf(icon).equals(row.get(ICON)) || !label.equals(row.get(TITLE))) {
+                                    HashMap<String, Object> fixed = new HashMap<>(row);
+                                    fixed.put(ICON, icon);
+                                    fixed.put(TITLE, label);
+                                    fixed.put("item_title_resid", title);
+                                    more.set(at, fixed);
+                                    if (moreOrig != null) {
+                                        int atOrig = index(moreOrig);
+                                        if (atOrig >= 0) moreOrig.set(atOrig, fixed);
+                                    }
+                                    Trace.i("pro: native " + VIDEO + " row icon " + row.get(ICON) + " -> " + icon + ", title=" + label);
+                                }
+                            }
+                        }
+                    }
+                    int bi = bottom == null ? -1 : index(bottom);
+                    int mi = more == null ? -1 : index(more);
+                    String state = "pro: native " + VIDEO + " bottomIndex=" + bi + " moreIndex=" + mi;
+                    if (!state.equals(last)) { last = state; Trace.i(state); }
+                } catch (Throwable t) { error("mode metadata", t); }
             }
-        }, ArrayList.class, ArrayList.class);
+        });
 
         hook(cl, PKG + "ui.commonui.moreui.j", "V0", new XC_MethodHook() {
             @Override

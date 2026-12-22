@@ -41,12 +41,15 @@ public final class HookEntry implements IXposedHookLoadPackage {
                         + (f == null ? "null" : f.getAbsolutePath() + " canRead=" + f.canRead() + " exists=" + f.exists()));
                 return;
             }
-            Log.i(TAG, "CONFIG " + value + " source=LSPosed target=PD2509/16.3.2.62 v2.4.0");
-            if (b == 0) {
+            ClassLoader c = p.classLoader;
+            try { Trace.install(c); } catch (Throwable t) { Log.w(TAG, "file log unavailable", t); }
+            Trace.i("CONFIG " + value + " source=LSPosed target=PD2509/16.3.2.62 v2.5.4");
+            String model = cleanModel(prefs.getString(MODEL_KEY, ""));
+            if (b == 0 && model.isEmpty()) {
                 Log.i(TAG, "STOCK no hooks");
                 return;
             }
-            ClassLoader c = p.classLoader;
+            try { ModelNameFix.install(c, model); } catch (Throwable t) { Log.w(TAG, "model text skipped", t); }
             try { ProFix.install(c, (b & PRO_VIDEO) != 0, (b & HUMAN) != 0); } catch (Throwable t) { Log.w(TAG, "pro skipped", t); }
             try { FilterFix.install(c, (b & PHOTO_ULTRA) != 0, (b & PHOTO_CLASSIC) != 0); } catch (Throwable t) { Log.w(TAG, "filter skipped", t); }
             try { StyleFix.install(c, (b & PORTRAIT_S60) != 0); } catch (Throwable t) { Log.w(TAG, "style skipped", t); }
@@ -54,6 +57,10 @@ public final class HookEntry implements IXposedHookLoadPackage {
             try { WatermarkFix.install(c, (b & WM_PRO) != 0, (b & WM_COLLAB) != 0, (b & WM_CAMPUS) != 0); } catch (Throwable t) { Log.w(TAG, "watermark skipped", t); }
             if ((b & FILM_STYLE) != 0) {
                 try { FilmStyleFix.install(c); } catch (Throwable t) { Log.w(TAG, "film style skipped", t); }
+            }
+            if ((b & (FILM_STYLE | VIDEO_LUT)) != 0) {
+                try { FilmWatermarkFix.install(c); } catch (Throwable t) { Log.w(TAG, "film border skipped", t); }
+                try { AppLook.install(c); } catch (Throwable t) { Log.w(TAG, "looks skipped", t); }
             }
         } catch (Throwable t) {
             Log.w(TAG, "configuration failed; no further changes", t);
